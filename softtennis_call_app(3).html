@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173f5f">
+<title>🎾 ソフトテニス練習試合 呼び出し</title>
+<style>
+*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:#f4f6f8;color:#17202a}
+header{background:#173f5f;color:#fff;padding:16px 20px;position:sticky;top:0;z-index:5}h1{font-size:21px;margin:0}
+main{max-width:1100px;margin:auto;padding:14px}.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0001}
+button{border:0;border-radius:10px;padding:11px 14px;margin:4px;background:#173f5f;color:#fff;font-size:15px;cursor:pointer}
+button.secondary{background:#e9eef2;color:#17202a}.danger{background:#b23a48}.success{background:#397a4a}
+input,select{padding:10px;border:1px solid #ccd3da;border-radius:8px;font-size:15px;margin:4px;max-width:220px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.hidden{display:none}.muted{color:#65727e}.tag{display:inline-block;padding:5px 8px;border-radius:20px;background:#e8f1f8;margin:3px}
+.nav button{font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.match{border:1px solid #dde3e8;border-radius:12px;padding:13px;margin:9px 0}.court{font-weight:700;color:#173f5f}.big{font-size:23px;font-weight:700;text-align:center;padding:5px}
+.call{border:3px solid #173f5f;border-radius:15px;padding:18px;text-align:center}.call .big{font-size:29px}
+.status{display:inline-block;padding:4px 8px;border-radius:15px;background:#edf1f4;margin:3px}.now{background:#e5f3e8}.table{width:100%;border-collapse:collapse}.table th,.table td{border-bottom:1px solid #ddd;padding:8px;text-align:left}
+.small{font-size:13px}.score{font-size:20px;font-weight:bold}.sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+<header><h1>🎾 ソフトテニス練習試合 呼び出し</h1></header>
+<main>
+<div class="card nav">
+<button onclick="show('home')">ホーム</button><button onclick="show('playersSec')">選手</button>
+<button onclick="show('individual')">個人戦</button><button onclick="show('team')">団体戦</button>
+<button onclick="show('call')">📣 呼び出し</button><button onclick="show('data')">💾 保存</button>
+</div>
+
+<section id="home">
+<div class="card"><h2>大会・練習試合</h2>
+<div class="row"><input id="eventName" placeholder="大会名・練習試合名" value="ソフトテニス練習試合">
+<input id="courtCount" type="number" min="1" value="3" style="width:100px">
+<button onclick="saveEvent()">大会設定を保存</button></div>
+<p id="eventInfo" class="muted"></p>
+<div class="grid">
+<button onclick="show('playersSec')">🧑‍🤝‍🧑 選手登録</button>
+<button onclick="show('individual')">🎾 個人戦を開始</button>
+<button onclick="show('team')">👥 団体戦を開始</button>
+<button onclick="show('call')">📣 呼び出しボード</button>
+</div></div>
+<div class="card"><h3>使い方</h3><ol><li>選手を登録</li><li>個人戦または団体戦を作成</li><li>試合が終わったら勝敗を入力</li><li>呼び出し画面で次の試合を確認</li></ol></div>
+</section>
+
+<section id="playersSec" class="hidden">
+<div class="card"><h2>🧑‍🤝‍🧑 選手登録</h2>
+<div class="row"><input id="pname" placeholder="選手名"><input id="pteam" placeholder="所属・チーム">
+<select id="pgender"><option>男子</option><option>女子</option><option>その他</option></select>
+<button onclick="addPlayer()">登録</button></div>
+<div id="players"></div></div>
+</section>
+
+<section id="individual" class="hidden">
+<div class="card"><div class="sectionTitle"><h2>🎾 個人戦</h2><span id="indStats" class="muted"></span></div>
+<div class="row">
+<select id="format"><option value="auto">自動組み合わせ</option><option value="manual">手動指定</option></select>
+<button onclick="autoMatches()">次の試合を自動作成</button>
+<select id="manualA"></select><select id="manualB"></select><select id="manualCourt"></select>
+<button onclick="manualMatch()">手動で追加</button></div>
+<p class="muted small">自動組み合わせは「試合数が少ない→待ち時間が長い→未対戦」を優先します。</p>
+</div>
+<div class="card"><h3>個人戦の試合</h3><div id="matches"></div></div>
+<div class="card"><h3>選手状況</h3><div id="playerTable"></div></div>
+</section>
+
+<section id="team" class="hidden">
+<div class="card"><h2>👥 団体戦</h2>
+<div class="row"><input id="t1" placeholder="Aチーム"><input id="t2" placeholder="Bチーム">
+<button onclick="addTeam()">団体戦を作成</button></div>
+<p class="muted small">第1版では団体戦の勝敗を2勝先取で管理します。オーダーは後から編集できます。</p>
+<div id="teams"></div></div>
+</section>
+
+<section id="call" class="hidden">
+<div class="card"><div class="sectionTitle"><h2>📣 呼び出しボード</h2><button onclick="speakCalls()">🔊 音声呼び出し</button></div>
+<div id="callboard" class="grid"></div></div>
+</section>
+
+<section id="data" class="hidden">
+<div class="card"><h2>💾 大会データ</h2>
+<p>このブラウザに自動保存されています。機種変更や別の端末へ移すときはJSONを書き出してください。</p>
+<button onclick="exportData()">⬇️ データを書き出す</button>
+<input type="file" id="importFile" accept=".json" onchange="importData(event)">
+<button class="secondary" onclick="document.getElementById('importFile').click()">⬆️ データを読み込む</button>
+<button class="danger" onclick="clearAll()">すべてリセット</button>
+</div>
+<div class="card"><h3>📊 現在の状況</h3><div id="summary"></div></div>
+</section>
+</main>
+
+<script>
+let state=JSON.parse(localStorage.getItem('stState')||'null')||{
+ eventName:'ソフトテニス練習試合',courts:3,players:[],matches:[],teams:[],seq:1
+};
+function save(){localStorage.setItem('stState',JSON.stringify(state));render()}
+function show(id){['home','playersSec','individual','team','call','data'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));render()}
+function saveEvent(){state.eventName=document.getElementById('eventName').value||'ソフトテニス練習試合';state.courts=Math.max(1,+document.getElementById('courtCount').value||1);save()}
+function addPlayer(){
+ let name=document.getElementById('pname').value.trim();if(!name)return;
+ state.players.push({id:Date.now()+Math.random(),name,team:document.getElementById('pteam').value.trim(),gender:document.getElementById('pgender').value,games:0,wins:0,losses:0,last:0,opponents:[]});
+ document.getElementById('pname').value='';document.getElementById('pteam').value='';save()
+}
+function removePlayer(id){state.players=state.players.filter(p=>p.id!=id);save()}
+function playerByName(n){return state.players.find(p=>p.name===n)}
+function availablePair(pool){
+ for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){
+   let a=pool[i],b=pool[j]; if(!(a.opponents||[]).includes(b.id)) return [a,b]
+ }
+ return pool.length>=2?[pool[0],pool[1]]:null
+}
+function autoMatches(){
+ let need=Math.min(state.courts,Math.floor(state.players.length/2)); if(!need){alert('選手を2人以上登録してください');return}
+ let busy=new Set(state.matches.filter(m=>m.status==='進行中').flatMap(m=>[m.aId,m.bId]));
+ let pool=state.players.filter(p=>!busy.has(p.id)).sort((a,b)=>(a.games-b.games)||(a.last-b.last));
+ let used=new Set();
+ for(let c=1;c<=state.courts;c++){
+   let candidates=pool.filter(p=>!used.has(p.id));
+   let pair=availablePair(candidates);if(!pair)break;
+   let [a,b]=pair;used.add(a.id);used.add(b.id);
+   state.matches.push({id:state.seq++,court:c,aId:a.id,bId:b.id,status:'次',result:''});
+ }
+ save()
+}
+function manualMatch(){
+ let a=+document.getElementById('manualA').value,b=+document.getElementById('manualB').value,c=+document.getElementById('manualCourt').value;
+ if(!a||!b||a===b)return alert('別々の選手を選んでください');
+ state.matches.push({id:state.seq++,court:c,aId:a,bId:b,status:'次',result:''});save()
+}
+function finishMatch(id,winnerId){
+ let m=state.matches.find(x=>x.id===id);if(!m)return;
+ let a=playerById(m.aId),b=playerById(m.bId),winner=+winnerId===m.aId?a:b,loser=winner===a?b:a;
+ m.status='終了';m.result=winner.name+' 勝';m.finished=Date.now();
+ a.games++;b.games++;winner.wins++;loser.losses++;a.last=m.finished;b.last=m.finished;
+ a.opponents=a.opponents||[];b.opponents=b.opponents||[];
+ if(!a.opponents.includes(b.id))a.opponents.push(b.id);
+ if(!b.opponents.includes(a.id))b.opponents.push(a.id);
+ save()
+}
+function startMatch(id){let m=state.matches.find(x=>x.id===id);if(m){m.status='進行中';save()}}
+function playerById(id){return state.players.find(p=>p.id==id)}
+function addTeam(){
+ let a=document.getElementById('t1').value.trim(),b=document.getElementById('t2').value.trim();if(!a||!b)return;
+ state.teams.push({id:state.seq++,a,b,aWins:0,bWins:0,status:'次',orderA:[],orderB:[]});save()
+}
+function teamPoint(id,side){
+ let t=state.teams.find(x=>x.id===id);if(!t)return;
+ side==='a'?t.aWins++:t.bWins++;t.status=(t.aWins>=2||t.bWins>=2)?'終了':'進行中';save()
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=(state.eventName||'softtennis')+'.json';a.click();URL.revokeObjectURL(url)
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{state=JSON.parse(r.result);save();alert('読み込みました')}catch(_){alert('読み込みに失敗しました')}};r.readAsText(f)
+}
+function clearAll(){if(confirm('大会データをすべて削除しますか？')){localStorage.removeItem('stState');location.reload()}}
+function speakCalls(){
+ let ms=state.matches.filter(m=>m.status==='次').slice(0,state.courts);
+ let text=ms.map(m=>{
+   let a=playerById(m.aId), b=playerById(m.bId);
+   return `コート${m.court}${a?.name||'選手A'}さん、${b?.name||'選手B'}さん`;
+ }).join('。');
+ if(!text){alert('現在、呼び出し待ちの試合はありません。');return}
+ if('speechSynthesis' in window){
+   window.speechSynthesis.cancel();
+   window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+ }else alert(text);
+}
+
+function render(){
+ document.getElementById('eventName').value=state.eventName;document.getElementById('courtCount').value=state.courts;
+ document.getElementById('eventInfo').textContent=`${state.eventName}　｜　${state.players.length}人　｜　${state.courts}コート`;
+ document.getElementById('players').innerHTML=state.players.length?state.players.map(p=>`<span class="tag">${p.name}${p.team?' / '+p.team:''}　${p.games}試合 ${p.wins}勝</span><button class="secondary small" onclick="removePlayer(${p.id})">削除</button>`).join(''):'<p class="muted">選手が登録されていません。</p>';
+ let opts=state.players.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+ document.getElementById('manualA').innerHTML=opts;document.getElementById('manualB').innerHTML=opts;
+ document.getElementById('manualCourt').innerHTML=Array.from({length:state.courts},(_,i)=>`<option value="${i+1}">コート${i+1}</option>`).join('');
+ document.getElementById('matches').innerHTML=state.matches.length?state.matches.map(m=>{
+   let a=playerById(m.aId),b=playerById(m.bId);return `<div class="match"><div class="court">🎾 コート${m.court} <span class="status ${m.status==='進行中'?'now':''}">${m.status}</span></div><div class="big">${a?.name||'?'}　VS　${b?.name||'?'}</div><div class="muted">${m.result||''}</div>${m.status==='次'?`<button onclick="startMatch(${m.id})">試合開始</button>`:''}${m.status!=='終了'?`<button class="success" onclick="finishMatch(${m.id},${m.aId})">${a?.name} 勝</button><button class="success" onclick="finishMatch(${m.id},${m.bId})">${b?.name} 勝</button>`:''}</div>`
+ }).join(''):'<p class="muted">試合がありません。</p>';
+ document.getElementById('playerTable').innerHTML=state.players.length?`<table class="table"><tr><th>選手</th><th>試合</th><th>勝</th><th>敗</th><th>待ち</th></tr>${state.players.map(p=>`<tr><td>${p.name}</td><td>${p.games}</td><td>${p.wins}</td><td>${p.losses}</td><td>${p.last?Math.floor((Date.now()-p.last)/60000)+'分':''}</td></tr>`).join('')}</table>`:'';
+ document.getElementById('indStats').textContent=`${state.players.length}人 / ${state.matches.length}試合`;
+ document.getElementById('teams').innerHTML=state.teams.length?state.teams.map(t=>`<div class="match"><div class="big">${t.a}　<span class="score">${t.aWins} - ${t.bWins}</span>　${t.b}</div><div>${t.status}</div>${t.status!=='終了'?`<button onclick="teamPoint(${t.id},'a')">${t.a} 勝</button><button onclick="teamPoint(${t.id},'b')">${t.b} 勝</button>`:''}</div>`).join(''):'<p class="muted">団体戦がありません。</p>';
+ let calls=state.matches.filter(m=>m.status==='次').slice(0,state.courts);
+ document.getElementById('callboard').innerHTML=calls.length?calls.map(m=>{let a=playerById(m.aId),b=playerById(m.bId);return `<div class="call"><div class="court">📣 コート${m.court}</div><div class="big">${a?.name||'?'}<br>VS<br>${b?.name||'?'}</div><div>試合の準備をしてください</div></div>`}).join(''):'<p class="muted">現在、呼び出し待ちの試合はありません。</p>';
+ document.getElementById('summary').innerHTML=`<p>${state.eventName}</p><p>選手：${state.players.length}人　試合：${state.matches.length}　団体戦：${state.teams.length}</p>`;
+}
+try{render()}catch(e){document.body.insertAdjacentHTML('afterbegin','<div style="background:#b23a48;color:#fff;padding:12px">アプリの読み込みでエラーが発生しました。ページを再読み込みしてください。</div>');console.error(e)}
+</script>
+</body>
+</html>
